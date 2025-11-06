@@ -15,10 +15,16 @@ const usersSchema = new mongoose.Schema({
     unique: true,
     lowercase: true
   },
-  idade: {
-    type: Number,
+  senha: {
+    type: String,
     min: 0,
-    max: 120
+    max: 120,
+    required: true
+  },
+  type: {
+    type: String,
+    enum: ['user', 'admin'], // Só permite 'user' ou 'admin'
+    default: 'user'         // Define 'user' como padrão
   },
   criadoEm: {
     type: Date,
