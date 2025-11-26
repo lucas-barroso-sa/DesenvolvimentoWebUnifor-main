@@ -13,40 +13,128 @@ import { Chart, registerables } from 'chart.js';
 // Registra todos os componentes do Chart.js
 Chart.register(...registerables);
 
-// Exemplo de layout (bootstrap) no main.js
+// Importa autenticação
+import { getUsuarioAtual, logout } from './auth.js';
+
+// Layout profissional
 const root = document.getElementById('app');
 
-root.innerHTML = /*html*/`
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-  <a class="navbar-brand ms-3" href="#">Sistema de Agendamentos</a>
+function criarNavbar() {
+  const usuario = getUsuarioAtual();
+  const iniciais = usuario ? usuario.name.substring(0, 2).toUpperCase() : 'U';
+  
+  return /*html*/`
+<nav class="navbar navbar-expand-lg navbar-modern">
+  <div class="container-fluid">
+    <a class="navbar-brand navbar-brand-modern" href="#">
+      <i class="bi bi-calendar-check-fill"></i>
+      Sistema de Agendamentos
+    </a>
   <button 
     class="navbar-toggler" 
     type="button" 
     data-bs-toggle="collapse" 
     data-bs-target="#navbarNav"
+      aria-controls="navbarNav"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
   >
     <span class="navbar-toggler-icon"></span>
   </button>
-  <div class="collapse navbar-collapse ms-3" id="navbarNav">
-    <ul class="navbar-nav">
-      <li class="nav-item"><a class="nav-link" href="#" id="linkDashboard">Dashboard</a></li>
-      <li class="nav-item"><a class="nav-link" href="#" id="linkAgendamentos">Agendamentos</a></li>
-      <li class="nav-item"><a class="nav-link" href="#" id="linkUsuarios">Usuários</a></li>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link nav-link-modern active" href="#" id="linkDashboard">
+            <i class="bi bi-speedometer2 me-1"></i>Dashboard
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link nav-link-modern" href="#" id="linkAgendamentos">
+            <i class="bi bi-calendar-event me-1"></i>Agendamentos
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link nav-link-modern" href="#" id="linkUsuarios">
+            <i class="bi bi-people me-1"></i>Usuários
+          </a>
+        </li>
+      </ul>
+      <div class="dropdown">
+        <div class="user-dropdown-modern" data-bs-toggle="dropdown" aria-expanded="false">
+          <div class="user-avatar-modern">
+            ${iniciais}
+          </div>
+          <div class="user-info-modern d-none d-md-block">
+            <div class="user-name-modern">${usuario ? usuario.name : 'Usuário'}</div>
+            <div class="user-role-modern">
+              <i class="bi ${usuario && usuario.type === 'admin' ? 'bi-shield-check' : 'bi-person'} me-1"></i>
+              ${usuario && usuario.type === 'admin' ? 'Administrador' : 'Usuário'}
+            </div>
+          </div>
+          <i class="bi bi-chevron-down ms-2 text-muted"></i>
+        </div>
+        <ul class="dropdown-menu dropdown-menu-end shadow-lg" style="min-width: 220px; border: none; border-radius: 12px; padding: 0.5rem;">
+          <li class="px-3 py-2 border-bottom">
+            <div class="d-flex align-items-center">
+              <div class="user-avatar-modern me-2" style="width: 40px; height: 40px; font-size: 0.875rem;">
+                ${iniciais}
+              </div>
+              <div>
+                <div class="fw-semibold" style="font-size: 0.875rem;">${usuario ? usuario.name : 'Usuário'}</div>
+                <div class="text-muted" style="font-size: 0.75rem;">${usuario ? usuario.email : ''}</div>
+              </div>
+            </div>
+          </li>
+          <li>
+            <a class="dropdown-item py-2" href="#" style="border-radius: 8px; margin: 0.25rem;">
+              <i class="bi bi-person me-2 text-primary"></i>Meu Perfil
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item py-2" href="#" style="border-radius: 8px; margin: 0.25rem;">
+              <i class="bi bi-gear me-2 text-secondary"></i>Configurações
+            </a>
+          </li>
+          <li><hr class="dropdown-divider my-2"></li>
+          <li>
+            <a class="dropdown-item py-2 text-danger" href="#" id="btnLogout" style="border-radius: 8px; margin: 0.25rem;">
+              <i class="bi bi-box-arrow-right me-2"></i>Sair
+            </a>
+          </li>
     </ul>
+      </div>
+    </div>
   </div>
 </nav>
 
-<div class="container-fluid">
-  <div class="row">
-    <!-- Se quisermos sidebar fixa, outro approach -->
-    <main class="col p-4" id="conteudoPrincipal">
-      <!-- Aqui vamos injetar telas específicas -->
-      <h2>Bem-vindo ao Dashboard</h2>
-      <p>Selecione uma das opções no menu.</p>
+<div class="main-container">
+  <div class="content-wrapper">
+    <main id="conteudoPrincipal" class="fade-in">
+      <div class="text-center py-5">
+        <div class="spinner-modern mx-auto"></div>
+        <p class="mt-3 text-muted">Carregando...</p>
+      </div>
     </main>
   </div>
 </div>
 `;
+}
+
+root.innerHTML = criarNavbar();
+
+// Event listener para logout
+document.getElementById('btnLogout').addEventListener('click', (e) => {
+  e.preventDefault();
+  logout();
+});
+
+// Atualiza links ativos
+function atualizarLinkAtivo(linkAtivo) {
+  document.querySelectorAll('.nav-link-modern').forEach(link => {
+    link.classList.remove('active');
+  });
+  linkAtivo.classList.add('active');
+}
 
 const linkDashboard = document.getElementById('linkDashboard');
 const linkAgendamentos = document.getElementById('linkAgendamentos');
@@ -54,17 +142,19 @@ const linkUsuarios = document.getElementById('linkUsuarios');
 
 linkDashboard.addEventListener('click', (e) => {
   e.preventDefault();
+  atualizarLinkAtivo(e.target.closest('.nav-link-modern'));
   carregarDashboard();
 });
 
 linkAgendamentos.addEventListener('click', (e) => {
   e.preventDefault();
+  atualizarLinkAtivo(e.target.closest('.nav-link-modern'));
   initAgendamentos(); 
-
 });
 
 linkUsuarios.addEventListener('click', (e) => {
   e.preventDefault();
+  atualizarLinkAtivo(e.target.closest('.nav-link-modern'));
   carregarUsuarios();
 });
 
@@ -84,123 +174,157 @@ const data_info = {
 function carregarDashboard() {
   const main = document.getElementById('conteudoPrincipal');
   main.innerHTML = /*html*/`
-    <h2>Dashboard do Agendamento</h2>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="mb-1" style="color: var(--text-primary); font-weight: 700;">Dashboard</h2>
+        <p class="text-muted mb-0">Visão geral do sistema de agendamentos</p>
+      </div>
+      <div class="d-none d-md-block">
+        <span style="font-size: 0.875rem; color: #000000; font-weight: 500;">
+          <i class="bi bi-clock me-1"></i>
+          <span id="dataAtual"></span>
+        </span>
+      </div>
+    </div>
     <div class="row g-3">
       <!-- Responsivo: col-12 em mobile, col-md-6 em tablet, col-lg-4 em desktop -->
       <div class="col-12 col-md-6 col-lg-4">
-        <div class="card text-bg-info mb-3 h-100">
-          <div class="card-header d-flex align-items-center">
-            <i class="bi bi-calendar-check me-2"></i>
+        <div class="card card-modern h-100">
+          <div class="card-header-modern">
+            <i class="bi bi-calendar-check"></i>
             Agendamentos Ativos
           </div>
-          <div class="card-body">
-            <h3 class="card-title mb-0" id="agendamentosAtivosCount">0</h3>
+          <div class="card-body-modern">
+            <h3 class="mb-0" style="font-size: 2.5rem; font-weight: 700; color: var(--primary);" id="agendamentosAtivosCount">0</h3>
+            <p class="text-muted mb-0 mt-2" style="font-size: 0.875rem;">Agendamentos em andamento</p>
           </div>
         </div>
       </div>
       <div class="col-12 col-md-6 col-lg-4">
-        <div class="card text-bg-success mb-3 h-100">
-          <div class="card-header d-flex align-items-center">
-            <i class="bi bi-check-circle me-2"></i>
+        <div class="card card-modern h-100">
+          <div class="card-header-modern" style="background: linear-gradient(135deg, #10b981, #059669);">
+            <i class="bi bi-check-circle"></i>
             Concluídos
           </div>
-          <div class="card-body">
-            <h3 class="card-title mb-0" id="agendamentosConcluidosCount">0</h3>
+          <div class="card-body-modern">
+            <h3 class="mb-0" style="font-size: 2.5rem; font-weight: 700; color: #10b981;" id="agendamentosConcluidosCount">0</h3>
+            <p class="text-muted mb-0 mt-2" style="font-size: 0.875rem;">Agendamentos finalizados</p>
           </div>
         </div>
       </div>
       <div class="col-12 col-md-6 col-lg-4">
-        <div class="card text-bg-danger mb-3 h-100">
-          <div class="card-header d-flex align-items-center">
-            <i class="bi bi-x-circle me-2"></i>
-            Agendamentos Cancelados
+        <div class="card card-modern h-100">
+          <div class="card-header-modern" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+            <i class="bi bi-x-circle"></i>
+            Cancelados
           </div>
-          <div class="card-body">
-            <h3 class="card-title mb-0" id="canceladosCount">0</h3>
-          </div>
-        </div>
-      </div>
-      <div class="col-12 col-md-6 col-lg-4">
-        <div class="card text-bg-warning mb-3 h-100">
-          <div class="card-header d-flex align-items-center">
-            <i class="bi bi-people me-2"></i>
-            Usuários Cadastrados
-          </div>
-          <div class="card-body">
-            <h3 class="card-title mb-0" id="usuariosCadastradosCount">0</h3>
+          <div class="card-body-modern">
+            <h3 class="mb-0" style="font-size: 2.5rem; font-weight: 700; color: #ef4444;" id="canceladosCount">0</h3>
+            <p class="text-muted mb-0 mt-2" style="font-size: 0.875rem;">Agendamentos cancelados</p>
           </div>
         </div>
       </div>
       <div class="col-12 col-md-6 col-lg-4">
-        <div class="card text-bg-primary mb-3 h-100">
-          <div class="card-header d-flex align-items-center">
-            <i class="bi bi-person-x me-2"></i>
+        <div class="card card-modern h-100">
+          <div class="card-header-modern" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+            <i class="bi bi-people"></i>
+            Usuários Ativos
+          </div>
+          <div class="card-body-modern">
+            <h3 class="mb-0" style="font-size: 2.5rem; font-weight: 700; color: #f59e0b;" id="usuariosCadastradosCount">0</h3>
+            <p class="text-muted mb-0 mt-2" style="font-size: 0.875rem;">Usuários cadastrados</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card card-modern h-100">
+          <div class="card-header-modern" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+            <i class="bi bi-person-x"></i>
             Usuários Inativos
           </div>
-          <div class="card-body">
-            <h3 class="card-title mb-0" id="usuariosInativosCount">0</h3>
+          <div class="card-body-modern">
+            <h3 class="mb-0" style="font-size: 2.5rem; font-weight: 700; color: #3b82f6;" id="usuariosInativosCount">0</h3>
+            <p class="text-muted mb-0 mt-2" style="font-size: 0.875rem;">Usuários inativos</p>
           </div>
         </div>
       </div>
       <div class="col-12 col-md-6 col-lg-4">
-        <div class="card text-bg-secondary mb-3 h-100">
-          <div class="card-header d-flex align-items-center">
-            <i class="bi bi-calendar3 me-2"></i>
-            Total de Agendamentos
+        <div class="card card-modern h-100">
+          <div class="card-header-modern" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+            <i class="bi bi-calendar3"></i>
+            Total
           </div>
-          <div class="card-body">
-            <h3 class="card-title mb-0" id="totalAgendamentosCount">0</h3>
+          <div class="card-body-modern">
+            <h3 class="mb-0" style="font-size: 2.5rem; font-weight: 700; color: #8b5cf6;" id="totalAgendamentosCount">0</h3>
+            <p class="text-muted mb-0 mt-2" style="font-size: 0.875rem;">Total de agendamentos</p>
+          </div>
           </div>
         </div>
       </div>
-    </div>
-    
+
     <!-- Gráficos -->
-    <div class="row g-3 mt-3">
+    <div class="row g-3 mt-4">
       <div class="col-12 col-lg-6">
-        <div class="card">
-          <div class="card-header">
-            <h5 class="mb-0">Agendamentos por Status</h5>
+        <div class="card card-modern">
+          <div class="card-header-modern">
+            <i class="bi bi-pie-chart me-2"></i>
+            Agendamentos por Status
           </div>
-          <div class="card-body">
-            <canvas id="graficoStatus"></canvas>
+          <div class="card-body-modern">
+            <canvas id="graficoStatus" style="max-height: 300px;"></canvas>
           </div>
         </div>
       </div>
       <div class="col-12 col-lg-6">
-        <div class="card">
-          <div class="card-header">
-            <h5 class="mb-0">Agendamentos por Mês</h5>
+        <div class="card card-modern">
+          <div class="card-header-modern">
+            <i class="bi bi-bar-chart me-2"></i>
+            Agendamentos por Mês
           </div>
-          <div class="card-body">
-            <canvas id="graficoMensal"></canvas>
+          <div class="card-body-modern">
+            <canvas id="graficoMensal" style="max-height: 300px;"></canvas>
+          </div>
           </div>
         </div>
       </div>
-    </div>
-    
+
     <!-- Botões de Exportação -->
-    <div class="row g-3 mt-3">
+    <div class="row g-3 mt-4">
       <div class="col-12">
-        <div class="card">
-          <div class="card-header">
-            <h5 class="mb-0">Exportar Dados</h5>
+        <div class="card card-modern">
+          <div class="card-header-modern">
+            <i class="bi bi-download me-2"></i>
+            Exportar Dados
           </div>
-          <div class="card-body">
-            <button class="btn btn-success me-2" id="btnExportarAgendamentosCSV">
-              <i class="bi bi-file-earmark-spreadsheet me-1"></i>Exportar Agendamentos (CSV)
-            </button>
-            <button class="btn btn-info me-2" id="btnExportarAgendamentosJSON">
-              <i class="bi bi-file-earmark-code me-1"></i>Exportar Agendamentos (JSON)
-            </button>
-            <button class="btn btn-warning" id="btnExportarUsuariosCSV">
-              <i class="bi bi-file-earmark-spreadsheet me-1"></i>Exportar Usuários (CSV)
-            </button>
+          <div class="card-body-modern">
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-modern btn-primary-modern" id="btnExportarAgendamentosCSV">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Agendamentos (CSV)
+              </button>
+              <button class="btn btn-modern" style="background: #3b82f6; color: white;" id="btnExportarAgendamentosJSON">
+                <i class="bi bi-file-earmark-code"></i> Agendamentos (JSON)
+              </button>
+              <button class="btn btn-modern" style="background: #f59e0b; color: white;" id="btnExportarUsuariosCSV">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Usuários (CSV)
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </div>
   `;
+  
+  // Atualiza data atual
+  const dataAtual = new Date().toLocaleDateString('pt-BR', { 
+    weekday: 'long', 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  });
+  const dataAtualEl = document.getElementById('dataAtual');
+  if (dataAtualEl) {
+    dataAtualEl.textContent = dataAtual.charAt(0).toUpperCase() + dataAtual.slice(1);
+  }
   
   // Conecta WebSocket
   connectWebSocket();
@@ -385,14 +509,21 @@ async function exportarDados(endpoint, filename) {
 }
 function carregarUsuarios() {
   const main = document.getElementById('conteudoPrincipal');
-  main.innerHTML = `
-    <h2>Gerenciar Usuários</h2>
-    <div class="mb-3">
-      <button class="btn btn-success" id="btnNovoUsuario">
-        <i class="bi bi-person-plus me-1"></i>Novo Usuário
+  main.innerHTML = /*html*/`
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="mb-1" style="color: var(--text-primary); font-weight: 700;">Gerenciar Usuários</h2>
+        <p class="text-muted mb-0">Gerencie usuários do sistema</p>
+      </div>
+      <button class="btn btn-modern btn-primary-modern" id="btnNovoUsuario">
+        <i class="bi bi-person-plus"></i> Novo Usuário
       </button>
     </div>
+    <div class="card card-modern">
+      <div class="card-body-modern">
     <div id="listaUsuarios"></div>
+      </div>
+    </div>
   `;
   listarUsuarios();
 }
@@ -462,11 +593,11 @@ async function listarUsuarios() {
       listaDiv.innerHTML = '<div class="alert alert-info">Nenhum usuário encontrado.</div>';
       return;
     }
-
+  
     usuarios.forEach((user) => {
       const card = document.createElement('div');
       card.classList.add('card', 'mb-2');
-      
+  
       const badgeClass = user.ativo ? 'bg-success' : 'bg-secondary';
       const typeBadge = user.type === 'admin' ? '<span class="badge bg-primary ms-2">Admin</span>' : '';
 
@@ -491,7 +622,7 @@ async function listarUsuarios() {
           </div>
         </div>
       `;
-
+  
       listaDiv.appendChild(card);
     });
   } catch (error) {

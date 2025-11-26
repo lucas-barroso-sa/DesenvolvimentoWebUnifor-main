@@ -18,91 +18,144 @@ export function initAgendamentos() {
 
   // Injetamos um formulário acima da lista
   main.innerHTML = /*html*/`
-    <h2 id="titleAgendamento">Agendamentos do Sistema</h2>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="mb-1" style="color: var(--text-primary); font-weight: 700; font-size: 2rem;" id="titleAgendamento">
+          <i class="bi bi-calendar-event me-2" style="color: var(--primary);"></i>Agendamentos
+        </h2>
+        <p class="text-muted mb-0" style="font-size: 0.95rem;">Gerencie todos os agendamentos do sistema</p>
+      </div>
+    </div>
     
     <!-- Filtros e Busca -->
-    <div class="card mb-3">
-      <div class="card-body">
-        <h5 class="card-title">Filtros e Busca</h5>
-        <div class="row g-2">
-          <div class="col-md-4">
-            <label for="filtroStatus" class="form-label">Status</label>
-            <select id="filtroStatus" class="form-select">
-              <option value="">Todos</option>
+    <div class="card card-modern mb-4" style="border: 1px solid var(--border);">
+      <div class="card-body-modern" style="padding: 1.5rem;">
+        <div class="d-flex align-items-center mb-3">
+          <div class="icon-filter-wrapper me-2">
+            <i class="bi bi-funnel-fill" style="color: var(--primary); font-size: 1.25rem;"></i>
+          </div>
+          <h5 class="mb-0" style="font-weight: 600; color: var(--text-primary);">Filtros e Busca</h5>
+        </div>
+        <div class="row g-3">
+          <div class="col-12 col-md-4">
+            <label for="filtroStatus" class="form-label fw-semibold" style="color: var(--text-primary); font-size: 0.875rem;">
+              <i class="bi bi-tag me-1" style="color: var(--text-secondary);"></i>Status
+            </label>
+            <select id="filtroStatus" class="form-control form-select-modern">
+              <option value="">Todos os status</option>
               <option value="ativo">Ativo</option>
               <option value="concluido">Concluído</option>
               <option value="cancelado">Cancelado</option>
             </select>
           </div>
-          <div class="col-md-4">
-            <label for="filtroData" class="form-label">Data</label>
-            <input type="date" id="filtroData" class="form-control" />
+          <div class="col-12 col-md-4">
+            <label for="filtroData" class="form-label fw-semibold" style="color: var(--text-primary); font-size: 0.875rem;">
+              <i class="bi bi-calendar3 me-1" style="color: var(--text-secondary);"></i>Data
+            </label>
+            <input type="date" id="filtroData" class="form-control form-control-modern" />
           </div>
-          <div class="col-md-4">
-            <label for="filtroBusca" class="form-label">Buscar</label>
-            <input type="text" id="filtroBusca" class="form-control" placeholder="Nome ou serviço..." />
+          <div class="col-12 col-md-4">
+            <label for="filtroBusca" class="form-label fw-semibold" style="color: var(--text-primary); font-size: 0.875rem;">
+              <i class="bi bi-search me-1" style="color: var(--text-secondary);"></i>Buscar
+            </label>
+            <div class="input-group-modern">
+              <input type="text" id="filtroBusca" class="form-control form-control-modern" placeholder="Nome ou serviço..." />
+            </div>
           </div>
         </div>
-        <div class="mt-2">
-          <button class="btn btn-primary" id="btnAplicarFiltros">Aplicar Filtros</button>
-          <button class="btn btn-secondary" id="btnLimparFiltros">Limpar</button>
+        <div class="mt-4 d-flex gap-2">
+          <button class="btn btn-modern btn-primary-modern" id="btnAplicarFiltros" style="min-width: 150px;">
+            <i class="bi bi-search me-2"></i>Aplicar Filtros
+          </button>
+          <button class="btn btn-modern" style="background: #64748b; color: white; min-width: 120px;" id="btnLimparFiltros">
+            <i class="bi bi-arrow-counterclockwise me-2"></i>Limpar
+          </button>
         </div>
       </div>
     </div>
 
     <!-- Formulário de Agendamento -->
-    <div class="card mb-3">
-      <div class="card-body">
-        <h5 class="card-title">Novo Agendamento</h5>
+    <div class="card card-modern mb-4" style="border: 1px solid var(--border);">
+      <div class="card-body-modern" style="padding: 1.5rem;">
+        <div class="d-flex align-items-center mb-4">
+          <div class="icon-add-wrapper me-2">
+            <i class="bi bi-plus-circle-fill" style="color: var(--primary); font-size: 1.5rem;"></i>
+          </div>
+          <h5 class="mb-0" style="font-weight: 600; color: var(--text-primary);">Novo Agendamento</h5>
+        </div>
         <form id="formAgendamento">
           <input type="hidden" id="agendamentoId" />
-          <div class="row g-2">
-            <div class="col-md-3">
-              <label for="nameAgendamento" class="form-label">Nome</label>
-              <input type="text" id="nameAgendamento" class="form-control" required />
+          <div class="row g-3">
+            <div class="col-12 col-md-6 col-lg-3">
+              <label for="nameAgendamento" class="form-label fw-semibold" style="color: var(--text-primary); font-size: 0.875rem;">
+                <i class="bi bi-person me-1" style="color: var(--text-secondary);"></i>Nome Completo
+              </label>
+              <input type="text" id="nameAgendamento" class="form-control form-control-modern" placeholder="Digite o nome" required />
               <div class="invalid-feedback"></div>
             </div>
-            <div class="col-md-3">
-              <label for="dataAgendamento" class="form-label">Data</label>
-              <input type="date" id="dataAgendamento" class="form-control" required />
+            <div class="col-12 col-md-6 col-lg-2">
+              <label for="dataAgendamento" class="form-label fw-semibold" style="color: var(--text-primary); font-size: 0.875rem;">
+                <i class="bi bi-calendar3 me-1" style="color: var(--text-secondary);"></i>Data
+              </label>
+              <input type="date" id="dataAgendamento" class="form-control form-control-modern" required />
               <div class="invalid-feedback"></div>
             </div>
-            <div class="col-md-3">
-              <label for="horaAgendamento" class="form-label">Hora</label>
-              <input type="time" id="horaAgendamento" class="form-control" required />
+            <div class="col-12 col-md-6 col-lg-2">
+              <label for="horaAgendamento" class="form-label fw-semibold" style="color: var(--text-primary); font-size: 0.875rem;">
+                <i class="bi bi-clock me-1" style="color: var(--text-secondary);"></i>Hora
+              </label>
+              <input type="time" id="horaAgendamento" class="form-control form-control-modern" required />
               <div class="invalid-feedback"></div>
             </div>
-            <div class="col-md-3">
-              <label for="statusAgendamento" class="form-label">Status</label>
-              <select id="statusAgendamento" class="form-select" required>
+            <div class="col-12 col-md-6 col-lg-2">
+              <label for="statusAgendamento" class="form-label fw-semibold" style="color: var(--text-primary); font-size: 0.875rem;">
+                <i class="bi bi-tag me-1" style="color: var(--text-secondary);"></i>Status
+              </label>
+              <select id="statusAgendamento" class="form-control form-select-modern" required>
                 <option value="ativo">Ativo</option>
                 <option value="concluido">Concluído</option>
                 <option value="cancelado">Cancelado</option>
               </select>
             </div>
-            <div class="col-md-3">
-              <label for="usuarioIdAgendamento" class="form-label">Usuário (ID)</label>
-              <input type="text" id="usuarioIdAgendamento" class="form-control" required />
+            <div class="col-12 col-md-6 col-lg-3">
+              <label for="usuarioIdAgendamento" class="form-label fw-semibold" style="color: var(--text-primary); font-size: 0.875rem;">
+                <i class="bi bi-person-badge me-1" style="color: var(--text-secondary);"></i>ID do Usuário
+              </label>
+              <input type="text" id="usuarioIdAgendamento" class="form-control form-control-modern" placeholder="ID do usuário" required />
               <div class="invalid-feedback"></div>
             </div>
-            <div class="col-md-9">
-              <label for="servicoPrestadoAgendamento" class="form-label">Serviço Prestado</label>
-              <input type="text" id="servicoPrestadoAgendamento" class="form-control" required />
+            <div class="col-12">
+              <label for="servicoPrestadoAgendamento" class="form-label fw-semibold" style="color: var(--text-primary); font-size: 0.875rem;">
+                <i class="bi bi-briefcase me-1" style="color: var(--text-secondary);"></i>Serviço Prestado
+              </label>
+              <input type="text" id="servicoPrestadoAgendamento" class="form-control form-control-modern" placeholder="Descreva o serviço a ser prestado" required />
               <div class="invalid-feedback"></div>
             </div>
           </div>
-          <div class="mt-3">
-            <button type="submit" class="btn btn-primary" id="btnSalvar">Salvar</button>
-            <button type="button" class="btn btn-secondary" id="btnCancelarEdicao" style="display:none;">Cancelar Edição</button>
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-modern btn-primary-modern" id="btnSalvar" style="min-width: 150px;">
+              <i class="bi bi-check-circle me-2"></i>Salvar Agendamento
+            </button>
+            <button type="button" class="btn btn-modern" style="background: #64748b; color: white; display:none;" id="btnCancelarEdicao">
+              <i class="bi bi-x-circle me-2"></i>Cancelar
+            </button>
           </div>
         </form>
       </div>
     </div>
     
-    <hr/>
-    
     <!-- Lista de Agendamentos -->
-    <div id="listaAgendamentos"></div>
+    <div class="card card-modern" style="border: 1px solid var(--border);">
+      <div class="card-body-modern" style="padding: 1.5rem;">
+        <div class="d-flex align-items-center mb-4">
+          <div class="icon-list-wrapper me-2">
+            <i class="bi bi-list-ul" style="color: var(--primary); font-size: 1.25rem;"></i>
+          </div>
+          <h5 class="mb-0" style="font-weight: 600; color: var(--text-primary);">Lista de Agendamentos</h5>
+        </div>
+        <div id="listaAgendamentos"></div>
+      </div>
+    </div>
     
     <!-- Paginação -->
     <nav aria-label="Paginação de agendamentos" id="paginacaoNav" style="display: none;">
@@ -149,7 +202,12 @@ async function listarAgendamentos() {
     const dados = await api.get(`/agendamentos/listarAg?${params.toString()}`);
 
     if (!dados.agendamentos || dados.agendamentos.length === 0) {
-      listaDiv.innerHTML = '<div class="alert alert-info">Nenhum agendamento encontrado.</div>';
+      listaDiv.innerHTML = `
+        <div class="text-center py-5">
+          <i class="bi bi-inbox" style="font-size: 3rem; color: var(--text-muted);"></i>
+          <p class="mt-3 text-muted" style="font-size: 1rem;">Nenhum agendamento encontrado</p>
+        </div>
+      `;
       document.getElementById('paginacaoNav').style.display = 'none';
       return;
     }
@@ -158,33 +216,72 @@ async function listarAgendamentos() {
     
     dados.agendamentos.forEach((ag) => {
       const card = document.createElement('div');
-      card.classList.add('card', 'mb-2');
+      card.classList.add('agendamento-card');
       
       const badgeClass = {
-        'ativo': 'bg-success',
-        'concluido': 'bg-info',
-        'cancelado': 'bg-danger'
-      }[ag.status] || 'bg-secondary';
+        'ativo': 'badge-ativo',
+        'concluido': 'badge-concluido',
+        'cancelado': 'badge-cancelado'
+      }[ag.status] || 'badge-secondary';
+
+      const statusIcon = {
+        'ativo': 'bi-clock-history',
+        'concluido': 'bi-check-circle-fill',
+        'cancelado': 'bi-x-circle-fill'
+      }[ag.status] || 'bi-circle';
+
+      const statusColor = {
+        'ativo': '#10b981',
+        'concluido': '#3b82f6',
+        'cancelado': '#ef4444'
+      }[ag.status] || '#64748b';
 
       card.innerHTML = `
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-start">
-            <div>
-              <h5 class="card-title">
-                Agendamento #${ag._id?.substring(0, 8) || 'N/A'}
-                <span class="badge ${badgeClass} ms-2">${ag.status}</span>
-              </h5>
-              <p class="card-text mb-1">
-                <strong>Nome:</strong> ${ag.name || 'N/A'}<br/>
-                <strong>Data:</strong> ${ag.data || 'N/A'}<br/>
-                <strong>Hora:</strong> ${ag.hora || 'N/A'}<br/>
-                <strong>Serviço:</strong> ${ag.servicoPrestado || 'N/A'}<br/>
-                <strong>Usuário ID:</strong> ${ag.usuarioId || 'N/A'}
-              </p>
+        <div class="agendamento-card-content">
+          <div class="agendamento-header">
+            <div class="agendamento-title-section">
+              <h6 class="agendamento-name">${ag.name || 'Agendamento sem nome'}</h6>
+              <span class="badge-status ${badgeClass}" style="background: ${statusColor}15; color: ${statusColor}; border: 1px solid ${statusColor}40;">
+                <i class="bi ${statusIcon} me-1"></i>${ag.status.charAt(0).toUpperCase() + ag.status.slice(1)}
+              </span>
             </div>
-            <div>
-              <button class="btn btn-warning btn-sm me-1" onclick="window.editarAgendamento('${ag._id}')">Editar</button>
-              <button class="btn btn-danger btn-sm" onclick="window.excluirAgendamento('${ag._id}')">Excluir</button>
+            <div class="agendamento-actions">
+              <button class="btn-action btn-edit" onclick="window.editarAgendamento('${ag._id}')" title="Editar">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn-action btn-delete" onclick="window.excluirAgendamento('${ag._id}')" title="Excluir">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </div>
+          <div class="agendamento-details">
+            <div class="detail-item">
+              <i class="bi bi-calendar3 detail-icon"></i>
+              <div>
+                <span class="detail-label">Data</span>
+                <span class="detail-value">${ag.data ? new Date(ag.data + 'T00:00:00').toLocaleDateString('pt-BR') : 'N/A'}</span>
+              </div>
+            </div>
+            <div class="detail-item">
+              <i class="bi bi-clock detail-icon"></i>
+              <div>
+                <span class="detail-label">Hora</span>
+                <span class="detail-value">${ag.hora || 'N/A'}</span>
+              </div>
+            </div>
+            <div class="detail-item">
+              <i class="bi bi-briefcase detail-icon"></i>
+              <div>
+                <span class="detail-label">Serviço</span>
+                <span class="detail-value">${ag.servicoPrestado || 'N/A'}</span>
+              </div>
+            </div>
+            <div class="detail-item">
+              <i class="bi bi-person-badge detail-icon"></i>
+              <div>
+                <span class="detail-label">ID Usuário</span>
+                <span class="detail-value">${ag.usuarioId || 'N/A'}</span>
+              </div>
             </div>
           </div>
         </div>
