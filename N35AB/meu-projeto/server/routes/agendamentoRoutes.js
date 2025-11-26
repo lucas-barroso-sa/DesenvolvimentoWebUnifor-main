@@ -11,17 +11,21 @@ import {
 } from '../controllers/agendamentoController.js';
 
 import {listarUsers} from '../controllers/UsersController.js';
+import { authenticateToken } from '../middleware/auth.js';
+import { cacheMiddleware } from '../middleware/cache.js';
+import { checkPermission } from '../middleware/permissions.js';
  
 const router = express.Router();
 
 
 // router.get('/users', listarUsers);
 
-router.get('/listarAg', listarAgendamentos);
-router.get('/listaId/:id', obterAgendamento);
-router.post('/criarAg', criarAgendamento);
-router.put('/:id', atualizarAgendamento);
-router.delete('/excluirAg/:id', deletarAgendamento);
+// Rotas protegidas com autenticação JWT, cache e permissões granulares
+router.get('/listarAg', authenticateToken, checkPermission('agendamentos:read'), cacheMiddleware(180), listarAgendamentos);
+router.get('/listaId/:id', authenticateToken, checkPermission('agendamentos:read'), obterAgendamento);
+router.post('/criarAg', authenticateToken, checkPermission('agendamentos:write'), criarAgendamento);
+router.put('/:id', authenticateToken, checkPermission('agendamentos:write'), atualizarAgendamento);
+router.delete('/excluirAg/:id', authenticateToken, checkPermission('agendamentos:delete'), deletarAgendamento);
 
 router.get('/listarparametros', listarparametros);
 // Rota inválida dentro de /agendamento/*
